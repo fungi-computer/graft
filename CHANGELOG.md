@@ -1,5 +1,11 @@
 # @fungi.computer/graft
 
+## 0.2.89
+
+### Patch Changes
+
+- @fungi.computer/shiitake@0.24.13
+
 ## 0.2.88
 
 ### Patch Changes
