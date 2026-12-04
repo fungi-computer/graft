@@ -14,7 +14,7 @@
 
 ```ts
 type AuthorizedShiitakeSession = Readonly<{
-  session: ShiitakeSession;
+  session: Session;
   sessionId: string;
   close: () => Promise<void>;
 }>;
@@ -57,7 +57,7 @@ Host directory, agent identity and lifecycle options for an ACP adapter.
 
 ```ts
 type ShiitakeClientLease = Readonly<{
-  client: ShiitakeAgent;
+  client: SessionAgent;
   close: () => Promise<void>;
 }>;
 ```

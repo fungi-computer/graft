@@ -15,7 +15,7 @@
     "package/docs/api/server.md",
     "package/package.json"
   ],
-  "localDependencies": ["../cairn", "../mule", "../shiitake"],
+  "localDependencies": ["../cairn", "../mule", "../session-wire"],
   "runtimeFixture": "test/stranger/runtime.mjs",
   "typechecks": [
     {

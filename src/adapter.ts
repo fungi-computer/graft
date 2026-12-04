@@ -12,9 +12,9 @@ import type {
   SessionFrame,
   SessionMessage,
   SessionProgressDelta,
-  ShiitakeSession,
+  Session,
   SessionTerminal,
-} from "@fungi.computer/shiitake/client";
+} from "@fungi.computer/session-wire";
 
 /** Maintained ACP method descriptors advertised by this agent adapter. */
 export const agentAcpMethods = acp.methods.agent;
@@ -22,7 +22,7 @@ export const agentAcpMethods = acp.methods.agent;
 /** A Session returned by the host's authorization boundary. */
 export type AuthorizedShiitakeSession = Readonly<{
   /** Authorized live Session client. */
-  session: ShiitakeSession;
+  session: Session;
   /** Durable identity of the authorized Session. */
   sessionId: string;
   /** Release this ACP client's authorization lease; retain the durable Session. */
@@ -76,13 +76,13 @@ type ActiveTurn = {
   commandId: string | undefined;
   cancelRequested: boolean;
   detached: boolean;
-  watch: Awaited<ReturnType<ShiitakeSession["watch"]>> | undefined;
+  watch: Awaited<ReturnType<Session["watch"]>> | undefined;
   done: Promise<void>;
   finish: () => void;
 };
 
 type SessionBinding = AuthorizedShiitakeSession;
-type SessionWatch = Awaited<ReturnType<ShiitakeSession["watch"]>>;
+type SessionWatch = Awaited<ReturnType<Session["watch"]>>;
 type WatchCloseOutcome =
   | { readonly kind: "closed" }
   | { readonly kind: "failed"; readonly error: Error };

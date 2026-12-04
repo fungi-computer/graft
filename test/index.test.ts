@@ -4,11 +4,11 @@ import type { AssistantMessage, Message } from "@fungi.computer/mule/effect";
 import type {
   SendOptions,
   SessionActivity,
-  ShiitakeAgent,
+  SessionAgent,
   SessionFrame,
   SessionMessage,
-  ShiitakeSession,
-} from "@fungi.computer/shiitake/client";
+  Session,
+} from "@fungi.computer/session-wire";
 import { createShiitakeAcpAgent } from "../src/index.js";
 import type { AuthorizedShiitakeSessionDirectory } from "../src/index.js";
 import { createAuthorizedShiitakeSessionDirectory } from "../src/session-directory.js";
@@ -38,7 +38,7 @@ type Mode = "complete" | "deferred" | "reset" | "silent" | "tool";
 
 type Fixture = {
   binding: {
-    session: ShiitakeSession;
+    session: Session;
     sessionId: string;
     close: () => Promise<void>;
   };
@@ -184,7 +184,7 @@ function fixture(
     });
   }
 
-  const session: ShiitakeSession = {
+  const session: Session = {
     address: `test://shiitake/${sessionId}`,
     command: unusedCommand,
     readSettlement: unusedCommand,
@@ -537,7 +537,16 @@ describe("Shiitake ACP v1 adapter", () => {
   it("creates one request key for each ACP Session create operation", async () => {
     const created = fixture("session-created");
     const requestIds: string[] = [];
-    const client: ShiitakeAgent = {
+    const client: SessionAgent = {
+      capabilities: () =>
+        Promise.resolve({
+          deleteSession: true,
+          branch: true,
+          fork: true,
+          title: true,
+          modelPreference: true,
+          extensions: true,
+        }),
       createSession: (requestId) => {
         requestIds.push(requestId);
         return Promise.resolve(created.binding.sessionId);
@@ -954,7 +963,7 @@ describe("Shiitake ACP v1 adapter", () => {
 
   it("closes a late watch after disconnect without admitting a prompt", async () => {
     const active = fixture("session-1");
-    const opened = deferred<Awaited<ReturnType<ShiitakeSession["watch"]>>>();
+    const opened = deferred<Awaited<ReturnType<Session["watch"]>>>();
     const watch = active.binding.session.watch;
     let opening = false;
     active.binding.session = {

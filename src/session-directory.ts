@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 import { defineIdFamily } from "@fungi.computer/cairn/id";
-import type { ShiitakeAgent } from "@fungi.computer/shiitake/client";
+import type { SessionAgent } from "@fungi.computer/session-wire";
 
 import type {
   AuthorizedShiitakeSession,
@@ -10,7 +10,7 @@ import type {
 /** Host-authorized Agent client and the release action for its lease. */
 export type ShiitakeClientLease = Readonly<{
   /** Authorized Agent client used to create and load Sessions. */
-  client: ShiitakeAgent;
+  client: SessionAgent;
   /** Release the host authorization lease without deleting Sessions. */
   close: () => Promise<void>;
 }>;

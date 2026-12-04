@@ -1,5 +1,20 @@
 # @fungi.computer/graft
 
+## 0.3.0
+
+### Minor Changes
+
+- Changes since 0.2.90:
+
+  - feat(session-wire): extract the neutral session transport
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/mule@0.4.2
+  - @fungi.computer/session-wire@0.0.1
+
 ## 0.2.90
 
 ### Patch Changes
