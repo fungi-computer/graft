@@ -1,5 +1,12 @@
 # @fungi.computer/graft
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/session-wire@0.0.2
+
 ## 0.3.0
 
 ### Minor Changes
