@@ -1,6 +1,6 @@
 {
   "name": "@fungi.computer/graft",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "ACP v1 projection for an authorized Shiitake Session",
   "type": "module",
   "main": "./dist/index.js",
@@ -30,8 +30,8 @@
   "dependencies": {
     "@agentclientprotocol/sdk": "1.7.0",
     "@fungi.computer/cairn": "0.1.1",
-    "@fungi.computer/mule": "0.4.2",
-    "@fungi.computer/session-wire": "0.0.13"
+    "@fungi.computer/mule": "0.4.3",
+    "@fungi.computer/session-wire": "0.0.14"
   },
   "devDependencies": {
     "@types/node": "24.13.3",
