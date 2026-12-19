@@ -1,5 +1,11 @@
 # @fungi.computer/graft
 
+## 0.3.56
+
+### Patch Changes
+
+- @fungi.computer/session-wire@0.0.57
+
 ## 0.3.55
 
 ### Patch Changes
