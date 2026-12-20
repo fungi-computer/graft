@@ -1,5 +1,20 @@
 # @fungi.computer/graft
 
+## 0.3.68
+
+### Patch Changes
+
+- Changes since 0.3.67:
+
+  - fix(tooling): pack each package once for every stranger proof
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/cairn@0.1.2
+  - @fungi.computer/mule@0.4.11
+  - @fungi.computer/session-wire@0.0.69
+
 ## 0.3.67
 
 ### Patch Changes
