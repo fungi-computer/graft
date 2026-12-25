@@ -1,5 +1,14 @@
 # @fungi.computer/graft
 
+## 0.3.86
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/mule@0.6.0
+  - @fungi.computer/session-wire@0.1.0
+
 ## 0.3.85
 
 ### Patch Changes
