@@ -3,6 +3,7 @@ import { AcpServer } from "@agentclientprotocol/sdk/experimental/server";
 import {
   createShiitakeAcpAgent,
   type AuthorizedShiitakeSessionDirectory,
+  type ShrinkPromptImage,
 } from "./adapter.js";
 
 /** Streamable HTTP adapter and its connection cleanup owner. */
@@ -22,9 +23,10 @@ export type ShiitakeAcpServer = Readonly<{
  */
 export function createShiitakeAcpServer(
   directory: AuthorizedShiitakeSessionDirectory,
+  options: Readonly<{ shrinkImage?: ShrinkPromptImage }> = {},
 ): ShiitakeAcpServer {
   const server = new AcpServer({
-    createAgent: () => createShiitakeAcpAgent({ directory }),
+    createAgent: () => createShiitakeAcpAgent({ ...options, directory }),
   });
   return {
     handleRequest: (request) => server.handleRequest(request),

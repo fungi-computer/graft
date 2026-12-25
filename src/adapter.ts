@@ -8,12 +8,16 @@ import type {
   ThinkingContent,
   ToolResultMessage,
 } from "@fungi.computer/mule/effect";
-import type {
-  SessionFrame,
-  SessionMessage,
-  SessionProgressDelta,
-  Session,
-  SessionTerminal,
+import {
+  maximumPromptBytes,
+  maximumPromptImageCharacters,
+  promptBytes,
+  promptImageCharacters,
+  type SessionFrame,
+  type SessionMessage,
+  type SessionProgressDelta,
+  type Session,
+  type SessionTerminal,
 } from "@fungi.computer/session-wire";
 
 /** Maintained ACP method descriptors advertised by this agent adapter. */
@@ -54,6 +58,21 @@ export type AuthorizedShiitakeSessionDirectory = Readonly<{
   }) => Promise<AuthorizedShiitakeSession>;
 }>;
 
+/** The host's shrink of a picture a model will look at, the one its chat uses. */
+export type ShrinkPromptImage = (
+  bytes: Uint8Array,
+  signal: AbortSignal,
+) => Promise<
+  Readonly<{
+    /** The picture to send. */
+    bytes: Uint8Array;
+    /** The type those bytes are. */
+    mimeType: string;
+    /** Set when the picture shows less than the file did, for the model. */
+    shrunk?: string | undefined;
+  }>
+>;
+
 /** Host directory, agent identity and lifecycle options for an ACP adapter. */
 export type ShiitakeAcpAdapterOptions = Readonly<{
   /** Host-owned Session authorization boundary. */
@@ -67,6 +86,8 @@ export type ShiitakeAcpAdapterOptions = Readonly<{
    * cancel before detaching the prompt's observation. Defaults to 5 seconds.
    */
   closeSettleMs?: number;
+  /** Without it a picture over the message bound is refused at admission. */
+  shrinkImage?: ShrinkPromptImage;
 }>;
 
 const DEFAULT_CLOSE_SETTLE_MS = 5_000;
@@ -391,6 +412,75 @@ function promptInput(prompt: readonly acp.ContentBlock[]) {
   return { text: text.join(""), images };
 }
 
+async function smallerImage(
+  image: PiImageContent,
+  shrink: ShrinkPromptImage,
+  signal: AbortSignal,
+) {
+  try {
+    // Filled in place: `Uint8Array.from` would first list every byte.
+    const raw = atob(image.data);
+    const bytes = new Uint8Array(raw.length);
+    for (let at = 0; at < raw.length; at += 1) bytes[at] = raw.charCodeAt(at);
+    const small = await shrink(bytes, signal);
+    let binary = "";
+    for (const byte of small.bytes) binary += String.fromCharCode(byte);
+    return {
+      image: {
+        type: "image" as const,
+        mimeType: small.mimeType,
+        data: btoa(binary),
+      },
+      shrunk: small.shrunk,
+    };
+  } catch (cause) {
+    signal.throwIfAborted();
+    throw acp.RequestError.invalidParams(
+      undefined,
+      `A picture in this message is too large and could not be made smaller: ${asError(cause).message}`,
+    );
+  }
+}
+
+/**
+ * Bring a prompt's pictures within one message's bound, as the chat does, so
+ * an editor's screenshot is shrunk instead of refused.
+ */
+async function fitPrompt(
+  input: ReturnType<typeof promptInput>,
+  shrink: ShrinkPromptImage | undefined,
+  signal: AbortSignal,
+) {
+  const room = promptImageCharacters(input.text, input.images.length);
+  if (
+    shrink === undefined ||
+    (promptBytes(input.text, input.images) <= maximumPromptBytes &&
+      input.images.every(
+        (image) => image.data.length <= maximumPromptImageCharacters,
+      ))
+  )
+    return input;
+  const images: PiImageContent[] = [];
+  const notes: string[] = [];
+  // One at a time: each decode takes its own memory.
+  for (const image of input.images) {
+    if (image.data.length <= room) {
+      images.push(image);
+      continue;
+    }
+    const small = await smallerImage(image, shrink, signal);
+    images.push(small.image);
+    if (small.shrunk !== undefined) notes.push(small.shrunk);
+  }
+  const text = [input.text, ...notes].filter(Boolean).join("\n");
+  if (promptBytes(text, images) > maximumPromptBytes)
+    throw acp.RequestError.invalidParams(
+      undefined,
+      "The pictures in this message are too large together. Send fewer at once.",
+    );
+  return { text, images };
+}
+
 /** Resolve true when `work` settles within `ms`, false when the bound passes. */
 function settlesWithin(work: Promise<unknown>, ms: number): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -686,7 +776,13 @@ export function createShiitakeAcpAgent(
         throw new Error("The Session returned a different identity");
       // Do not use the ACP JSON-RPC ID as Shiitake's idempotency key. The host
       // owns that correlation boundary; this call lets Shiitake generate it.
-      const input = promptInput(ctx.params.prompt);
+      const input = await fitPrompt(
+        promptInput(ctx.params.prompt),
+        options.shrinkImage,
+        ctx.signal,
+      );
+      // Shrinking takes time: an editor that left meanwhile watches nothing.
+      assertPromptAttached(turn, state);
       const accepted = await binding.session.send(
         input.text,
         input.images.length === 0 ? undefined : { images: input.images },

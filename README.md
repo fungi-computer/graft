@@ -19,7 +19,7 @@ Install it:
 npm install @fungi.computer/graft
 ```
 
-Just want Fungi in Zed or another ACP editor? Run `fungi acp` — see
+Just want Fungi in Zed or another ACP editor? Run `fungi acp`. See
 [Use Fungi in your editor](https://docs.fungi.computer/guides/use-fungi-in-your-editor/).
 Graft is for people embedding ACP in their own host.
 
@@ -97,10 +97,6 @@ This package presents an authorized Shiitake Session through the stable Agent
 Client Protocol (ACP) v1. Editor and host integrations use it to create, load,
 prompt, and observe Sessions while the host remains responsible for
 authorization.
-
-Just want Fungi in Zed or another ACP editor? Run `fungi acp` — see
-[Use Fungi in your editor](https://docs.fungi.computer/guides/use-fungi-in-your-editor/).
-Graft is for people embedding ACP in their own host.
 
 ## Install or set up
 

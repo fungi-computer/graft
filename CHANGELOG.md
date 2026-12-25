@@ -1,5 +1,25 @@
 # @fungi.computer/graft
 
+## 0.3.87
+
+### Patch Changes
+
+- Changes since 0.3.86:
+
+  - fix(graft): decode a large editor picture without listing its bytes
+  - fix(graft): admit nothing for an editor that left during a shrink
+  - fix(graft): describe what a shrunk picture returns
+  - fix(graft): import the session types as types
+  - fix(graft): shrink an editor's large picture instead of refusing it
+  - fix(graft): drop a repeated paragraph from the README
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/cairn@0.1.3
+  - @fungi.computer/mule@0.7.0
+  - @fungi.computer/session-wire@0.1.1
+
 ## 0.3.86
 
 ### Patch Changes

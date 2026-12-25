@@ -1008,6 +1008,49 @@ describe("Shiitake ACP v1 adapter", () => {
     expect(active.aborted).toBe(0);
   });
 
+  it("admits no prompt when the editor leaves while its picture is shrunk", async () => {
+    const active = fixture("session-1");
+    const shrunk = deferred<{ bytes: Uint8Array; mimeType: string }>();
+    let shrinking = false;
+    const agent = createShiitakeAcpAgent({
+      directory: {
+        create: () => Promise.resolve(active.binding),
+        load: () => Promise.resolve(active.binding),
+      },
+      shrinkImage: () => {
+        shrinking = true;
+        return shrunk.promise;
+      },
+    });
+    const connection = acp.client({ name: "leaving-client" }).connect(agent);
+    await connection.agent.request(acp.methods.agent.initialize, {
+      protocolVersion: acp.PROTOCOL_VERSION,
+    });
+    await connection.agent.request(acp.methods.agent.session.new, {
+      cwd: "/workspace",
+      mcpServers: [],
+    });
+    const data = "A".repeat(4 * 1_024 * 1_024);
+    const outcome = connection.agent
+      .request(acp.methods.agent.session.prompt, {
+        sessionId: "session-1",
+        prompt: [{ type: "image", data, mimeType: "image/png" }],
+      })
+      .then(
+        () => "completed",
+        () => "disconnected",
+      );
+    await waitFor(() => shrinking);
+    connection.close();
+    await connection.closed;
+    await waitFor(() => active.closed === 1);
+    shrunk.resolve({ bytes: new Uint8Array([104]), mimeType: "image/jpeg" });
+    expect(await outcome).toBe("disconnected");
+    // The disconnect settles first; give the finished shrink its turn to run.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(active.sent).toEqual([]);
+  });
+
   it("rejects load replacement while a prompt is active and closes it", async () => {
     const active = fixture("session-1", "deferred");
     const replacement = fixture("session-1");
@@ -1394,5 +1437,44 @@ describe("ACP editor capabilities", () => {
           update.content.type === "image",
       ),
     ).toEqual([{ sessionUpdate: "user_message_chunk", content: image }]);
+  });
+
+  it("shrinks a picture too large for one message, as the chat does", async () => {
+    const owned = fixture("large-picture");
+    // A 3 MB screenshot: four base64 characters for every three bytes.
+    const data = "A".repeat(4 * 1_024 * 1_024);
+    const given: number[] = [];
+    await acp.client().connectWith(
+      createShiitakeAcpAgent({
+        directory: {
+          create: () => Promise.resolve(owned.binding),
+          load: () => Promise.resolve(owned.binding),
+        },
+        shrinkImage: (bytes) => {
+          given.push(bytes.byteLength);
+          return Promise.resolve({
+            bytes: new Uint8Array([104, 105]),
+            mimeType: "image/jpeg",
+            shrunk: "Shown smaller than the file.",
+          });
+        },
+      }),
+      async (ctx) => {
+        await initialize(ctx);
+        await loadExisting(ctx, "large-picture");
+        await ctx.request(acp.methods.agent.session.prompt, {
+          sessionId: "large-picture",
+          prompt: [
+            { type: "text", text: "Look" },
+            { type: "image", data, mimeType: "image/png" },
+          ],
+        });
+      },
+    );
+    expect(given).toEqual([3 * 1_024 * 1_024]);
+    expect(owned.sent).toEqual(["Look\nShown smaller than the file."]);
+    expect(owned.sentOptions).toEqual([
+      { images: [{ type: "image", data: "aGk=", mimeType: "image/jpeg" }] },
+    ]);
   });
 });

@@ -38,6 +38,37 @@ Directory owner used by ACP lifecycle callbacks.
 
 ---
 
+### ShrinkPromptImage
+
+```ts
+type ShrinkPromptImage = (
+  bytes,
+  signal,
+) => Promise<
+  Readonly<{
+    bytes: Uint8Array;
+    mimeType: string;
+    shrunk?: string;
+  }>
+>;
+```
+
+The host's shrink of a picture a model will look at, the one its chat uses.
+
+#### Parameters
+
+| Parameter | Type          |
+| --------- | ------------- |
+| `bytes`   | `Uint8Array`  |
+| `signal`  | `AbortSignal` |
+
+#### Returns
+
+`Promise`\<`Readonly`\<\{ `bytes`: `Uint8Array`; `mimeType`: `string`;
+`shrunk?`: `string`; \}\>\>
+
+---
+
 ### ShiitakeAcpAdapterOptions
 
 ```ts
@@ -46,6 +77,7 @@ type ShiitakeAcpAdapterOptions = Readonly<{
   name?: string;
   terminalAuth?: acp.AuthMethodTerminal;
   closeSettleMs?: number;
+  shrinkImage?: ShrinkPromptImage;
 }>;
 ```
 

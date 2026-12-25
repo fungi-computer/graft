@@ -26,7 +26,7 @@ Streamable HTTP adapter and its connection cleanup owner.
 ### createShiitakeAcpServer()
 
 ```ts
-function createShiitakeAcpServer(directory): ShiitakeAcpServer;
+function createShiitakeAcpServer(directory, options?): ShiitakeAcpServer;
 ```
 
 Host stable ACP over the maintained Streamable HTTP transport.
@@ -37,9 +37,10 @@ owner.
 
 #### Parameters
 
-| Parameter   | Type                                                                                |
-| ----------- | ----------------------------------------------------------------------------------- |
-| `directory` | [`AuthorizedShiitakeSessionDirectory`](index.md#authorizedshiitakesessiondirectory) |
+| Parameter   | Type                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------- |
+| `directory` | [`AuthorizedShiitakeSessionDirectory`](index.md#authorizedshiitakesessiondirectory)    |
+| `options`   | `Readonly`\<\{ `shrinkImage?`: [`ShrinkPromptImage`](index.md#shrinkpromptimage); \}\> |
 
 #### Returns
 
